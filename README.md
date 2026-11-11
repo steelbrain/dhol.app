@@ -12,6 +12,14 @@ network connection needed once the app is set up.
 
 ## Install
 
+With [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask steelbrain/tap/dhol
+```
+
+Or download it yourself:
+
 1. Download the latest `Dhol.zip` from the
    [Releases page](https://github.com/steelbrain/dhol.app/releases).
 2. Unzip it and drag **Dhol.app** into your **Applications** folder.
