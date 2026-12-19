@@ -35,10 +35,21 @@ actor Transcriber {
         defer { watcher.cancel() }
 
         model = try await STT.loadModel(modelRepo: Self.modelID, modelType: "parakeet")
+        // Loading leaves the conversion buffers behind as well; see transcribe.
+        Memory.clearCache()
     }
 
     func transcribe(_ samples: [Float]) throws -> String {
         guard let model else { return "" }
+        // MLX keeps freed GPU buffers for reuse, and by default keeps up to
+        // 1.5× the GPU's recommended working set: 62 GB on a 64 GB Mac. Each
+        // live pass decodes a slightly longer clip than the one before, so its
+        // buffers are slightly bigger and the cached ones rarely fit. The cache
+        // only grows, and nothing frees it until the app quits. Measured on one
+        // 52-second dictation: 41 GB cached, 44 GB footprint, still there idle.
+        // Clearing after each pass keeps the reuse within a pass and drops the
+        // rest.
+        defer { Memory.clearCache() }
         let output = model.generate(audio: MLXArray(samples))
         return output.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
